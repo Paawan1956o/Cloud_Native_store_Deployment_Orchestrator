@@ -1,0 +1,63 @@
+# Production values for WooCommerce on VPS (k3s)
+
+storeName: "myshop"
+wordpressUsername: "admin"
+wordpressPassword: "CHANGE_ME_IN_PRODUCTION"
+wordpressEmail: "admin@yourdomain.com"
+
+image:
+  repository: wordpress
+  tag: "6.4-php8.1-apache"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+ingress:
+  enabled: true
+  className: "traefik"  # k3s uses traefik by default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"  # Optional: for TLS
+  hosts:
+    - host: store.yourdomain.com  # Replace with actual domain
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: store-tls
+      hosts:
+        - store.yourdomain.com
+
+persistence:
+  enabled: true
+  size: 5Gi
+  storageClass: "local-path"  # k3s default storage class
+
+mariadb:
+  enabled: true
+  auth:
+    rootPassword: "CHANGE_ME_IN_PRODUCTION"
+    database: "woocommerce"
+    username: "bn_wordpress"
+    password: "CHANGE_ME_IN_PRODUCTION"
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: "local-path"
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"

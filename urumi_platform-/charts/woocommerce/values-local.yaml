@@ -1,0 +1,65 @@
+# Local development values for WooCommerce
+
+storeName: "myshop"
+wordpressUsername: "admin"
+wordpressPassword: "password123"
+wordpressEmail: "admin@example.com"
+
+image:
+  repository: wordpress
+  tag: "6.4-php8.1-apache"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: store.127.0.0.1.nip.io
+      paths:
+        - path: /
+          pathType: Prefix
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: "standard"
+
+resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+mariadb:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: mariadb
+    tag: "10.6"
+  auth:
+    rootPassword: "rootpassword123"
+    database: "woocommerce"
+    username: "bn_wordpress"
+    password: "dbpassword123"
+  primary:
+    podSecurityContext:
+      fsGroup: 999
+    containerSecurityContext:
+      runAsUser: 999
+    persistence:
+      enabled: true
+      size: 1Gi
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "250m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"

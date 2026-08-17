@@ -1,0 +1,58 @@
+# Default values for woocommerce.
+
+# 1. General Info
+storeName: "myshop"
+wordpressUsername: "admin"
+wordpressPassword: "password123"
+wordpressEmail: "admin@example.com"
+
+# 2. Container Images (WordPress)
+image:
+  repository: wordpress
+  tag: "6.4-php8.1-apache"
+  pullPolicy: IfNotPresent
+
+# 3. Service (Internal Networking)
+service:
+  type: ClusterIP
+  port: 80
+
+# 4. Ingress (External Networking)
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: store.127.0.0.1.nip.io
+      paths:
+        - path: /
+          pathType: Prefix
+
+# 5. Persistence (Storage)
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: "standard"
+
+# 5.5 Resource Limits
+resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+# 6. Database Configuration (Bitnami MariaDB Sub-chart)
+mariadb:
+  enabled: true
+  auth:
+    rootPassword: "rootpassword123"
+    database: "woocommerce"
+    username: "bn_wordpress"
+    password: "dbpassword123"
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi
+
